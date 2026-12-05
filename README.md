@@ -1,6 +1,6 @@
 # Cybersecurity Projects Portfolio
 
-This repository contains cybersecurity/loud projects I’ve completed to build my skills in cloud and defensive security.
+This repository contains cybersecurity/coud projects I’ve completed to build my skills in cloud and defensive security.
 
 ---
 
