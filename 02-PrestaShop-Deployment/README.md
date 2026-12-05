@@ -220,9 +220,7 @@ Received a `403 Forbidden` response.
 
 Confirmed that Apache blocked directory browsing for the requested path. The result did not evaluate every directory or file on the server.
 
-(./Screenshots/img_error.png)
-
-./Screenshots/img_error.png
+![Blocked_Directory](./Screenshots/img_error.png)
 
 ---
 
