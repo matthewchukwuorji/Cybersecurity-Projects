@@ -1,33 +1,149 @@
-# Cybersecurity Projects Portfolio
+# Cybersecurity and Cloud Projects
 
-This repository contains cybersecurity/coud projects I’ve completed to build my skills in cloud and defensive security.
+A curated portfolio of cloud infrastructure, Linux administration, defensive security, threat intelligence, and vulnerability assessment projects.
+
+Each project highlights the work completed, my role, the tools applied, and the outcome produced.
 
 ---
 
-## 🔹 Projects
+## Featured Projects
 
-### 1. Vulnerability Assessment and Exploitation Lab
-This project demonstrates a vulnerability assessment and exploitation workflow conducted in a controlled lab environment. The objective was to identify security weaknesses on a vulnerable system, analyze discovered vulnerabilities, and demonstrate exploitation of a critical service vulnerability. Additionally, the Damn Vulnerable Web Application (DVWA) hosted on the target server was tested and confirmed to be vulnerable to SQL Injection.
-- [Project Details](./01-Vunlnerability-Scan-Exploit)
+### 1. PrestaShop Deployment and Security Assessment on AWS
 
---- 
+#### What It Was
 
-### 2. Pretashop AWS Demo
-This project demonstrates the deployment of an open-source e-commerce platform (PrestaShop) on AWS using a secure architecture. The web application is hosted on Amazon EC2, while the database is hosted separately on **Amazon RDS (MySQL). The deployment was completed using AWS Free Tier resources.
-- [Project Details](02-PrestaShop-Deployment)
+Deployed the PrestaShop e-commerce platform on Amazon EC2 and connected it to a MySQL database hosted on Amazon RDS.
 
-### 3. Cowrie Honeypot Setup/Log
-This project documents the deployment of a Cowrie SSH honeypot using Docker and the detection of an SSH authentication attack within a controlled lab environment.
-The objective was to simulate attacker behavior, capture authentication attempts, analyze network traffic, and produce a structured incident report based on collected evidence.
-- [Project Details](03-cowrie-ssh-honeypot-lab)
+Separated the public-facing application from the database and controlled access with AWS security groups.
 
-### 4. Cyber Threat Intelligence
-This Cyber Threat Intelligence Assessment evaluates the cyber threat landscape relevant to Desert Oil, a simulated oil and gas organization headquartered in Saudi Arabia. The assessment was conducted using OpenCTI as the primary threat intelligence platform, supported by AlienVault Open Threat Exchange (OTX), MITRE ATT&CK, CISA advisories, and other industry-recognized intelligence sources.
-- [Project Details](04-Cyber-Threat-Intelligence)
+> **Deployment status:** Decommissioned the AWS environment after completing the project. Preserved the configuration, screenshots, troubleshooting steps, security controls, and test results in the project documentation.
 
-## 🔹 About Me
-I am a cybersecurity and IT professional with a background in IT support, security operations, and cloud technologies. I enjoy solving technical problems, improving security posture, and building secure and reliable system across on-premises and cloud environments. 
+#### My Role
 
-Connect with me on [LinkedIn]()www.linkedin.com/in/matthew-chukwuorji)
+- Launched and configured Amazon EC2 and RDS resources
+- Installed Apache, PHP, MySQL extensions, and PrestaShop
+- Connected PrestaShop to the RDS database
+- Restricted SSH access to an approved IP address
+- Blocked direct public access to the database
+- Allowed MySQL traffic only from the EC2 security group
+- Resolved PHP extension and Apache rewrite errors
+- Corrected package-selection and application-routing problems
+- Intercepted HTTP requests with Burp Suite
+- Tested controlled SQL injection and cross-site scripting scenarios
+- Documented the architecture, controls, errors, and resolutions
 
+#### Tools
 
+`Amazon EC2` `Amazon RDS` `AWS VPC` `Security Groups` `Ubuntu` `Apache` `PHP` `MySQL` `SSH` `SCP` `PrestaShop` `Burp Suite`
+
+#### Outcome
+
+Delivered a working cloud-hosted application with a separate database layer, restricted administrative access, and documented security controls.
+
+[View Project](./02-PrestaShop-Deployment/)
+
+---
+
+### 2. Cowrie SSH Honeypot and Attack Analysis
+
+#### What It Was
+
+Deployed a Cowrie SSH honeypot in a controlled Docker environment to capture and investigate simulated authentication attacks.
+
+#### My Role
+
+- Deployed Cowrie with Docker
+- Configured the honeypot to record SSH activity
+- Generated controlled authentication attempts
+- Reviewed session and authentication logs
+- Captured network traffic with Wireshark
+- Correlated log timestamps with network packets
+- Identified indicators from the simulated activity
+- Recorded the investigation in an incident reportefensive controls from the evidence
+
+#### Tools
+
+`Cowrie` `Docker` `Linux` `SSH` `Wireshark` `Log Analysis` `Packet Analysis` `Incident Reporting`
+
+#### Outcome
+
+Captured simulated SSH attack activity, traced the activity across logs and network packets, and converted the evidence into a structured incident report.
+
+./03-cowrie-ssh-honeypot-lab/
+
+---
+
+### 3. Cyber Threat Intelligence Assessment
+
+#### What It Was
+
+Assessed cyber threats affecting Desert Oil, a simulated oil and gas organization operating in Saudi Arabia.
+
+Focused the assessment on threats relevant to the organization’s sector, location, operations, and technology exposure.
+
+#### My Role
+
+- Collected intelligence from OpenCTI and AlienVault OTX
+- Reviewed CISA advisories and industry reports
+- Identified threats targeting the oil and gas sector
+- Examined relevant tactics, techniques, and procedures
+- Mapped adversary behavior to MITRE ATT&CK
+- Evaluated potential effects on business operations
+- Prioritized defensive actions from the findings
+- Presented the analysis in a threat intelligence report
+
+#### Tools and Frameworks
+
+`OpenCTI` `AlienVault OTX` `MITRE ATT&CK` `CISA Advisories` `Threat Research` `Risk Analysis`
+
+#### Outcome
+
+Connected sector-specific threats to attack techniques, operational risks, and defensive priorities.
+
+Converted intelligence from multiple sources into a focused assessment with actionable recommendations.
+
+./04-Cyber-Threat-Intelligence/
+
+---
+
+## Supporting Project
+
+### Vulnerability Assessment and Exploitation Lab
+
+#### What It Was
+
+Assessed an intentionally vulnerable host and the Damn Vulnerable Web Application within an authorized lab environment.
+
+#### My Role
+
+- Scanned the target with Nmap
+- Enumerated open ports and running services
+- Compared service versions with known vulnerabilities
+- Selected findings for controlled validation
+- Demonstrated the impact of a vulnerable service with Metasploit
+- Tested DVWA for SQL injection
+- Collected evidence from validated findings
+- Assessed the technical impact
+- Recommended patches, access restrictions, and configuration changes
+
+#### Tools
+
+`Nmap` `Metasploit` `DVWA` `Linux` `Service Enumeration` `SQL Injection`
+
+#### Outcome
+
+Validated exploitable weaknesses, documented their impact, and linked each finding to remediation actions.
+
+./01-Vunlnerability-Scan-Exploit/
+
+---
+
+## Responsible Use
+
+Conducted all attack simulations, vulnerability tests, and exploitation activities within controlled and authorized lab environments.
+
+---
+
+## Connect
+
+[LinkedIn](https://www.linkedin.com/in/matthew-chukwuorji)
