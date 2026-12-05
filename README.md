@@ -69,7 +69,7 @@ Deployed a Cowrie SSH honeypot in a controlled Docker environment to capture and
 
 Captured simulated SSH attack activity, traced the activity across logs and network packets, and converted the evidence into a structured incident report.
 
-./03-cowrie-ssh-honeypot-lab/
+[View_Project](./03-cowrie-ssh-honeypot-lab/).
 
 ---
 
@@ -102,7 +102,7 @@ Connected sector-specific threats to attack techniques, operational risks, and d
 
 Converted intelligence from multiple sources into a focused assessment with actionable recommendations.
 
-./04-Cyber-Threat-Intelligence/
+[View_Project](./04-Cyber-Threat-Intelligence/).
 
 ---
 
@@ -134,7 +134,7 @@ Assessed an intentionally vulnerable host and the Damn Vulnerable Web Applicatio
 
 Validated exploitable weaknesses, documented their impact, and linked each finding to remediation actions.
 
-./01-Vunlnerability-Scan-Exploit/
+[View_Project](./01-Vunlnerability-Scan-Exploit/).
 
 ---
 
