@@ -236,17 +236,13 @@ GET /index.php?controller=search&s=' OR 1=1--
 
 ### Request
 
-./Screenshots/sql_request.png
-
-./Screenshots/sql_request.png
+![SQL_Request](./Screenshots/sql_request.png)
 
 ### Result
 
 Received a `400 Bad Request` response. The tested payload did not produce the intended query-manipulation result.
 
-./Screenshots/sql_response.png
-
-./Screenshots/sql_response.png
+![SQL_Response](./Screenshots/sql_response.png)
 
 ### Interpretation
 
@@ -262,17 +258,13 @@ Inserted controlled special characters into the search parameter and inspected t
 
 ### Request
 
-./Screenshots/xss_request.png
-
-./Screenshots/xss_request.png
+![XSS_Request](./Screenshots/xss_request.png)
 
 ### Result
 
 Observed encoded characters in the returned response instead of direct browser interpretation.
 
-./Screenshots/xss_response.png
-
-./Screenshots/xss_response.png
+![XSS_response](./Screenshots/xss_response.png)
 
 ### Interpretation
 
@@ -319,7 +311,7 @@ Confirmed output encoding for the tested input. The result did not prove protect
 
 ## Screenshot Directory
 
-./Screenshots/
+![Screenshot_Folder](./Screenshots/)
 
 ---
 
@@ -328,5 +320,3 @@ Confirmed output encoding for the tested input. The result did not prove protect
 Conducted all testing against an authorized AWS lab environment created for this project. Decommissioned the environment after completing the deployment and assessment.
 
 ---
-
-../README.md
