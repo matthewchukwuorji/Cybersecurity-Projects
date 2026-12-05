@@ -1,65 +1,85 @@
-#  PrestaShop Deployment on AWS (EC2 + RDS)
-
-## Live Application
-*Public URL:*  
-http://52.20.99.83/
-
----
+# PrestaShop Deployment and Security Assessment on AWS
 
 ## Project Overview
 
-This project demonstrates the deployment of an open-source e-commerce platform (PrestaShop) on AWS using a secure architecture.
-The web application is hosted on *Amazon EC2, while the database is hosted separately on **Amazon RDS (MySQL)*. The deployment was completed using AWS Free Tier resources.
+Deployed the PrestaShop e-commerce platform on an Ubuntu EC2 instance and connected it to a MySQL database hosted on Amazon RDS.
+
+Separated the public-facing application from the database, restricted access with AWS security groups, configured the Linux web server, resolved deployment errors, and tested selected web-security controls.
+
+> **Deployment status:** Decommissioned the AWS environment after completing the project. Preserved the configuration, screenshots, troubleshooting records, and assessment results in this repository.
 
 ---
 
-## Architecture Design
+## Architecture
 
+```text
+Client
+  |
+  | HTTP
+  v
+Amazon EC2
+Ubuntu + Apache + PHP + PrestaShop
+  |
+  | MySQL 3306
+  v
+Amazon RDS
+Private MySQL Database
 ```
-User
-  ↓
-Elastic IP
-  ↓
-EC2 (Ubuntu + Apache + PHP + PrestaShop)
-  ↓
-Amazon RDS (MySQL Database)
-```
 
-### Architecture Summary
+### Access Controls
 
-- EC2 hosts the web application.
-- RDS hosts the database.
-- The database is not publicly accessible.
-- Security Groups control access between services.
+- Allowed public HTTP traffic to the EC2 instance
+- Restricted SSH access to an approved IP address
+- Disabled public access to Amazon RDS
+- Allowed MySQL traffic from the EC2 security group only
+- Removed the PrestaShop installation directory after setup
+- Disabled Apache directory listing
 
 ---
 
-## AWS Services Used
+## My Role
 
-- Amazon EC2 (Ubuntu 22.04 – t3.micro)
-- Amazon RDS (MySQL – db.t4g.micro)
-- VPC
-- Security Groups
-- Elastic IP
-- Apache2
-- PHP 8.x
+- Launched and configured Amazon EC2 and RDS resources
+- Installed Apache, PHP, required extensions, and PrestaShop
+- Connected PrestaShop to the RDS database
+- Configured EC2 and RDS security groups
+- Restricted SSH and database access
+- Updated Apache rewrite settings
+- Corrected file ownership and permissions
+- Resolved package, extension, routing, and configuration errors
+- Intercepted and modified HTTP requests with Burp Suite
+- Tested directory exposure, SQL injection, and reflected-input handling
+- Documented the architecture, controls, evidence, and results
+- Decommissioned the environment after completing the assessment
 
 ---
 
-## Implementation Steps
+## Tools and Technologies
 
-### 1 Launch EC2 Instance
+`Amazon EC2` `Amazon RDS` `AWS VPC` `Security Groups`  
+`Ubuntu` `Apache` `PHP` `MySQL` `SSH` `SCP`  
+`PrestaShop` `Burp Suite`
+
+---
+
+## Deployment
+
+### 1. Provisioned the EC2 Instance
 
 - Selected Ubuntu 22.04 LTS
-- Instance type: t3.micro (Free Tier)
-- Configured Security Group:
-  - SSH (22) → My IP only
-  - HTTP (80) → 0.0.0.0/0
-  - HTTPS (443) → 0.0.0.0/0
+- Assigned a Free Tier-eligible instance type
+- Allowed HTTP traffic
+- Restricted SSH traffic to an approved IP address
+
+[View EC2 instance screenshot](./Screenshots/Instance.png)
+
+![Configured Amazon EC2 instance](./Screenshots/Instance.png)
 
 ---
 
-### 2 Install Apache & PHP
+### 2. Installed the Web Stack
+
+Installed Apache, PHP, and the extensions required by PrestaShop.
 
 ```bash
 sudo apt update
@@ -68,150 +88,69 @@ sudo a2enmod rewrite
 sudo systemctl restart apache2
 ```
 
-Updated Apache configuration to allow .htaccess.
+---
+
+### 3. Provisioned the RDS Database
+
+- Selected MySQL as the database engine
+- Disabled public database access
+- Created the application database
+- Restricted inbound MySQL traffic to the EC2 security group
+
+[View Amazon RDS screenshot](./Screenshots/RDS.png)
+
+![Configured Amazon RDS database](./Screenshots/RDS.png)
 
 ---
 
-### 3 Create RDS Database
+### 4. Deployed PrestaShop
 
-- Engine: MySQL
-- Instance type: db.t4g.micro (Free Tier)
-- Public access: *No*
-- Created database name and credentials
+- Uploaded the installation package with SCP
+- Extracted the application into the Apache web directory
+- Connected PrestaShop to the RDS endpoint
+- Completed the browser-based installation
+- Removed the installation directory
+
+#### Storefront
+
+Verified that the deployed storefront loaded successfully.
+
+[View storefront screenshot](./Screenshots/page.png)
+
+![Deployed PrestaShop storefront](./Screenshots/page.png)
+
+#### Administrator Login
+
+Verified access to the PrestaShop administrator login page.
+
+[View administrator login screenshot](./Screenshots/login.png)
+
+![PrestaShop administrator login](./Screenshots/login.png)
+
+#### Administration Dashboard
+
+Verified access to the administration dashboard after completing the deployment.
+
+[View dashboard screenshot](./Screenshots/Dashboard.png)
+
+![PrestaShop administration dashboard](./Screenshots/Dashboard.png)
 
 ---
 
-### 4 Configure Security Groups
+### 5. Applied File Permissions
 
-*EC2 Security Group*
-- SSH (22) – My IP
-- HTTP (80) – Public access
-- MySQL (3306) - EC2 Security Group
-
-*RDS Security Group*
-- MySQL (3306) – Source: EC2 Security Group only
-
-This ensures the database can only be accessed from the EC2 instance.
-
----
-
-### 5 Upload & Install PrestaShop
-
-- Downloaded official production release package
-- Uploaded to EC2 via SCP
-- Extracted files into `/var/www/html`
-- Set proper permissions:
+Assigned the web files to the Apache service account and applied directory permissions.
 
 ```bash
 sudo chown -R www-data:www-data /var/www/html
 sudo chmod -R 755 /var/www/html
 ```
 
-- Accessed installer via browser
-- Connected to RDS using database endpoint
-- Completed installation successfully
-
 ---
 
-### 6 Attach Elastic IP
+### 6. Disabled Directory Listing
 
-- Allocated Elastic IP
-- Associated it with EC2 instance
-- Verified application loads successfully
-
----
-
-## Security Measures Implemented
-
-- Database hosted on separate RDS instance
-- RDS not publicly accessible
-- MySQL port restricted to EC2 security group only
-- SSH restricted to specific IP
-- `/install` directory removed after installation
-
----
-
-## Challenges Encountered
-
-- Missing PHP extensions during installation
-- Apache rewrite configuration issues
-```
-sudo nano /etc/apache2/apache2.conf
-<Directory /var/www/>
-Change AllowOverride None → AllowOverride All
-```
-- Incorrect PrestaShop package downloaded initially
-- 404 error after attaching Elastic IP
-
-All issues were resolved through proper troubleshooting and configuration updates.
-
----
-
-## Screenshots
-
-![EC2 Instance](Screenshots/Instance.png)
-![RDS Configuration](Screenshots/RDS.png)
-![PrestaShop Dashboard](Screenshots/Dashboard.png)
-![Prestashop Front Page](Screenshots/page.png)
-![PrestaShop Login Page](Screenshots/login.png)
-
----
-
-## Conclusion
-
-The PrestaShop application was successfully deployed using AWS Free Tier services with a secure 3-tier architecture separating the application and database layers. This project demonstrates hands-on experience with AWS infrastructure, Linux server configuration, and web application deployment.
-
-
-
-
----
-
-# PrestaShop Security Assessment & Attack Simulation
-
-## Objective
-
-After deploying the PrestaShop application on AWS, a basic security assessment was performed to evaluate how the application handles common web attacks.
-
-The objective was to simulate real-world attack scenarios and observe how the application and server respond to malicious inputs.
-
-Testing focused on:
-
-- SQL Injection
-- Cross-Site Scripting (XSS)
-
-Burp Suite was used to intercept and analyze HTTP traffic between the browser and the server.
-
----
-
-# Security Configuration Review
-
-Before performing attack simulations, several security checks were performed on the deployed application.
-
-## Administrator Security
-
-- Administrator credentials were configured with a strong password.
-- Default credentials were not used after installation.
-
----
-
-## File Permissions
-
-Application files were assigned proper ownership and permissions.
-
-```bash
-sudo chown -R www-data:www-data /var/www/html
-sudo chmod -R 755 /var/www/html
-```
-
-This ensures the web server has proper access while preventing unauthorized modification.
-
----
-
-## Directory Listing Disabled
-
-Directory browsing was disabled to prevent attackers from viewing server files through the browser.
-
-Apache configuration:
+Configured Apache to block directory browsing.
 
 ```apache
 Options -Indexes
@@ -219,152 +158,177 @@ Options -Indexes
 
 ---
 
-## Installation Directory Removed
+## Troubleshooting
 
-The PrestaShop installation directory was removed after installation to prevent reinstallation attacks.
+### Missing PHP Extensions
 
-```bash
-sudo rm -rf /var/www/html/install
-```
+**Problem:** PrestaShop reported missing PHP dependencies during installation.
 
----
+**Action:** Installed the required PHP extensions and restarted Apache.
 
-# Attack Simulation
-
-After reviewing the configuration, simulated attacks were performed against the application.
-
-Traffic between the browser and server was intercepted using **Burp Suite** to observe and modify requests.
+**Result:**on routing.
 
 ---
 
-# Directory Exposure Test
+### Incorrect Installation Package
 
-## Methodology
+**Problem:** The initial package did not contain the expected production files.
 
-A directory exposure test was performed to verify whether sensitive directories on the web server could be accessed directly from the browser.
+**Action:** Replaced the package with the correct PrestaShop release.
 
-Attackers often attempt to discover hidden directories in order to locate configuration files, backups, or other sensitive resources.
-
-The test involved attempting to access common directories directly through the browser.
-
-Example attempt:
-
-```
-http://52.20.99.83/img/
-```
-
-If directory listing is enabled, the server may display all files inside the directory.
+**Result:** Continued the installation with the required files.
 
 ---
 
-## Result
+### Routing Error
 
-The server returned a **403 Forbidden** response when attempting to access the directory.
+**Problem:** The application returned a `404` response after assigning the public address.
 
-This indicates that directory listing is disabled and direct browsing of server directories is not permitted.
+**Action:** Reviewed the Apache rewrite and application-routing settings.
 
-This protection prevents attackers from viewing internal application files.
-
----
-
-## Evidence
-
-![Directory Access Blocked](Screenshots/img_error.png) 
-
-The screenshot shows the server returning a **403 Forbidden** response when attempting to access the directory.
-
+**Result:** Restored access to the storefront.
 
 ---
 
-# SQL Injection Test
+## Security Assessment
 
-## Methodology
+### Scope
 
-The PrestaShop search functionality was tested for SQL Injection vulnerabilities.
+Tested the authorized lab environment for:
 
-A SQL payload was inserted into the search parameter.
+- Directory exposure
+- SQL injection behavior
+- Reflected-input handling
+- Database network exposure
+- Administrative access restrictions
 
-Payload Used:
+Used Burp Suite to intercept, modify, and inspect HTTP requests and responses.
+
+---
+
+## Test 1: Directory Exposure
+
+### Method
+
+Requested a web directory to determine whether Apache exposed its contents.
+
+### Result
+
+Received a `403 Forbidden` response.
+
+### Interpretation
+
+Confirmed that Apache blocked directory browsing for the requested path. The result did not evaluate every directory or file on the server.
+
+./Screenshots/img_error.png
+
+./Screenshots/img_error.png
+
+---
+
+## Test 2: SQL Injection Attempt
+
+### Method
+
+Inserted a SQL injection test string into the PrestaShop search parameter and intercepted the request with Burp Suite.
 
 ```http
 GET /index.php?controller=search&s=' OR 1=1--
 ```
 
-This payload attempts to manipulate backend SQL queries by forcing the condition to always return true.
+### Request
+
+./Screenshots/sql_request.png
+
+./Screenshots/sql_request.png
+
+### Result
+
+Received a `400 Bad Request` response. The tested payload did not produce the intended query-manipulation result.
+
+./Screenshots/sql_response.png
+
+./Screenshots/sql_response.png
+
+### Interpretation
+
+Did not reproduce SQL injection with the tested request. The response did not identify which application or server control rejected the input, and the test did not constitute a complete SQL injection assessment.
 
 ---
 
-## Result
+## Test 3: Reflected-Input Handling
 
-The server returned a **400 Bad Request** response when the malicious request was sent.
+### Method
 
-This indicates the malformed request was rejected by the web server before it could reach the backend database.
+Inserted controlled special characters into the search parameter and inspected the returned HTML with Burp Suite.
 
----
+### Request
 
-## Evidence
+./Screenshots/xss_request.png
 
-![SQL Injection Test](Screenshots/sql_request.png)
-![SQL Injection Test](Screenshots/sql_response.png)
+./Screenshots/xss_request.png
 
-The screenshot shows the intercepted request containing the SQL payload and the server response.
+### Result
 
----
+Observed encoded characters in the returned response instead of direct browser interpretation.
 
-# Cross-Site Scripting (XSS) Test
+./Screenshots/xss_response.png
 
-## Methodology
+./Screenshots/xss_response.png
 
-An XSS test was performed by injecting a JavaScript payload into the search parameter.
+### Interpretation
 
-Payload used:
-
-```html
-"><script>alert(1)</script>
-```
-
-Intercepted request:
-
-```http
-GET /index.php?controller=search&s="><script>alert(1)</script>
-```
-
-The request was forwarded to the server using Burp Suite.
+Confirmed output encoding for the tested input. The result did not prove protection across every parameter, page, or cross-site scripting context.
 
 ---
 
-## Result
+## Findings
 
-The application returned the payload encoded inside the HTML response.
-
-Because the payload was encoded instead of executed, the injected JavaScript did not run in the browser.
-
-This behavior indicates that the application performs input sanitization to mitigate reflected XSS attacks.
-
----
-
-## Evidence
-
-![XSS Request](Screenshots/xss_request.png)
-
-![XSS Response](Screenshots/xss_response.png)
-
+| ID | Control or Test | Observed Result | Status |
+|---|---|---|---|
+| PS-01 | Directory exposure | Apache returned `403 Forbidden` | Not exposed in the tested path |
+| PS-02 | SQL injection attempt | Server returned `400 Bad Request` | Not reproduced |
+| PS-03 | Reflected-input handling | Application encoded the tested input | Script execution not observed |
+| PS-04 | RDS public exposure | Disabled direct public access | Restricted |
+| PS-05 | Database network access | Allowed MySQL traffic from EC2 only | Restricted |
+| PS-06 | SSH exposure | Allowed SSH from an approved IP only | Restricted |
 
 ---
 
-# Security Findings
+## Outcome
 
-The following observations were made during testing:
-
-- SQL injection attempts were rejected by the server.
-- XSS payloads were encoded before rendering in the webpage.
-- Input validation mechanisms prevented execution of malicious scripts.
+- Deployed PrestaShop on Amazon EC2
+- Connected the application to an Amazon RDS database
+- Restricted SSH and database traffic with security groups
+- Resolved web-server and application configuration errors
+- Disabled directory browsing
+- Removed installation files
+- Tested selected web-security controls with Burp Suite
+- Preserved implementation and assessment evidence
+- Decommissioned the AWS resources after completing the project
 
 ---
 
-# Conclusion
+## Limitations
 
-After deployment, the PrestaShop application was tested against common web attack vectors including SQL Injection and Cross-Site Scripting.
+- Used HTTP without documenting an HTTPS configuration
+- Tested selected inputs rather than the complete application
+- Performed manual checks rather than a complete penetration test
+- Did not treat a rejected payload as proof against an entire vulnerability class
+- Decommissioned the environment, so no live demonstration remains available
 
-The SQL injection attempt resulted in a **400 Bad Request** response, while the XSS payload was properly encoded before rendering in the browser. These results demonstrate that the deployed environment includes basic security mechanisms capable of mitigating common web application attacks.
+---
 
+## Screenshot Directory
+
+./Screenshots/
+
+---
+
+## Responsible Use
+
+Conducted all testing against an authorized AWS lab environment created for this project. Decommissioned the environment after completing the deployment and assessment.
+
+---
+
+../README.md
