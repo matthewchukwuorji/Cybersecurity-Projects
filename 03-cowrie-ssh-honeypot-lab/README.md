@@ -1,94 +1,48 @@
 # SSH Authentication Attack Analysis Using Cowrie
 
-## Project Overview
+## Overview
 
-Deployed a Cowrie SSH honeypot in Docker on an Ubuntu server, simulated an unauthorized SSH authentication attempt from Kali Linux, captured the activity, and correlated Cowrie logs with Wireshark network traffic.
-
-Conducted all scanning and authentication activity within an isolated, authorized lab environment.
-
----
-
-## Objectives
-
-- Deploy an SSH honeypot with Docker
-- Identify the exposed service with Nmap
-- Simulate an unauthorized SSH authentication attempt
-- Capture submitted credentials with Cowrie
-- Analyze the network session with Wireshark
-- Correlate reconnaissance, authentication, and packet evidence
-- Document the activity as an incident investigation
-
----
+Deployed a Cowrie SSH honeypot in Docker, scanned the exposed service from Kali Linux, submitted test credentials, and correlated the captured authentication event with Wireshark network traffic.
 
 ## Lab Environment
 
 | Component | Role |
 |---|---|
-| pfSense | Segmented lab traffic |
+| pfSense | Segmented network traffic |
 | Kali Linux | Generated reconnaissance and SSH activity |
 | Ubuntu Server | Hosted Docker and Cowrie |
-| Cowrie | Emulated the SSH service and recorded activity |
-| Docker | Isolated the honeypot service |
-| Nmap | Identified the exposed SSH service |
-| Wireshark | Captured and analyzed network traffic |
+| Cowrie | Emulated SSH and recorded session activity |
+| Nmap | Identified the exposed service |
+| Wireshark | Captured network traffic |
 
 ### Network Configuration
 
-| System | Address | Function |
-|---|---|---|
-| Kali Linux | `192.168.10.12` | Source system |
-| Ubuntu Server | `192.168.10.14` | Honeypot host |
-| Cowrie | TCP `2222` | Emulated SSH service |
-
-> The private IP addresses operated only inside the isolated lab network.
-
----
-
-## Attack Flow
-
-```text
-Kali Linux
-    |
-    | 1. Nmap service scan
-    | 2. SSH connection to TCP 2222
-    v
-Ubuntu Server
-    |
-    v
-Cowrie Container
-    |
-    | Records credentials and session activity
-    v
-Cowrie Logs + Wireshark Capture
-```
-
----
+| System | Address |
+|---|---|
+| Kali Linux | `192.168.10.12` |
+| Ubuntu Server | `192.168.10.14` |
+| Cowrie SSH service | TCP `2222` |
 
 ## My Role
 
-- Configured the segmented lab environment
-- Deployed Cowrie in a Docker container
-- Published the honeypot on TCP port `2222`
+- Configured the segmented lab network
+- Deployed Cowrie in Docker
+- Published the SSH service on TCP port `2222`
 - Scanned the target with Nmap
-- Initiated a controlled SSH connection
-- Submitted test credentials to the honeypot
-- Extracted authentication events from Cowrie logs
-- Captured the network session with Wireshark
-- Correlated source, destination, port, and timestamp evidence
-- Assessed the event’s potential production impact
-- Recommended SSH hardening and monitoring controls
-- Documented the investigation and findings
+- Initiated the SSH connection
+- Submitted synthetic credentials
+- Reviewed Cowrie authentication logs
+- Captured the session with Wireshark
+- Correlated log and packet evidence
+- Documented the findings and recommended controls
+
+## Tools
+
+`Cowrie` `Docker` `Ubuntu Server` `Kali Linux` `pfSense` `Nmap` `SSH` `Wireshark`
 
 ---
 
-## Tools and Technologies
-
-`Cowrie` `Docker` `Ubuntu Server` `Kali Linux` `pfSense`  
-`Nmap` `SSH` `Wireshark` `TCP/IP` `Log Analysis`
-
----
-
-## Honeypot Deployment
+## 1. Honeypot Deployment
 
 Installed Docker and downloaded the Cowrie image:
 
@@ -98,7 +52,7 @@ sudo apt install docker.io -y
 sudo docker pull cowrie/cowrie
 ```
 
-Created the Cowrie container and mapped its SSH service to TCP port `2222`:
+Created the container and mapped Cowrie to TCP port `2222`:
 
 ```bash
 sudo docker run -d \
@@ -107,184 +61,108 @@ sudo docker run -d \
   cowrie/cowrie
 ```
 
-Verified the running container:
+Verified the container:
 
 ```bash
 sudo docker ps
 ```
 
-### Deployment Evidence
-
-Configured and started the Cowrie container on the Ubuntu server.
-
-[![Cowrie Docker deployment](Screenshots/cowrie.png)](Screenshots/cowrie.png)
+[![Cowrie container deployment](Screenshots/cowrie.png)](Screenshots/cowrie.png)
 
 ---
 
-## Reconnaissance
+## 2. Reconnaissance
 
-Scanned TCP port `2222` from Kali Linux:
+Scanned the exposed port from Kali Linux:
 
 ```bash
 nmap -A -p 2222 192.168.10.14
 ```
 
-### Result
+Nmap identified TCP port `2222` as open and detected the SSH service.
 
-- Identified TCP port `2222` as open
-- Detected the emulated SSH service
-- Confirmed network access from Kali Linux to the honeypot
-
-### Reconnaissance Evidence
-
-Captured the Nmap service-detection result from the source system.
-
-[![Nmap scan of Cowrie SSH service](Screenshots/nmap.png)](Screenshots/nmap.png)
+[![Nmap service scan](Screenshots/nmap.png)](Screenshots/nmap.png)
 
 ---
 
-## SSH Authentication Simulation
+## 3. SSH Authentication Test
 
-Connected to the Cowrie service from Kali Linux:
+Connected to the honeypot:
 
 ```bash
 ssh root@192.168.10.14 -p 2222
 ```
 
-Submitted synthetic test credentials:
+Submitted synthetic credentials:
 
 ```text
 Username: root
 Password: 567890
 ```
 
-Cowrie emulated a successful login to retain the session and record the submitted activity. The emulated response did not grant access to the underlying Ubuntu server.
+Cowrie accepted the credentials through its emulated SSH environment and recorded the session.
 
-### Session Evidence
-
-Captured the controlled SSH interaction with the honeypot.
-
-[![Controlled SSH authentication attempt](Screenshots/ssh.png)](Screenshots/ssh.png)
+[![SSH authentication session](Screenshots/ssh.png)](Screenshots/ssh.png)
 
 ---
 
-## Log Analysis
+## 4. Log Analysis
 
-Filtered the Cowrie container output for authentication activity:
+Filtered the Cowrie container output:
 
 ```bash
 sudo docker logs cowrie | grep "login"
 ```
 
-Observed the controlled credential attempt:
+Retrieved the authentication event:
 
 ```text
 login attempt [b'root'/b'567890'] succeeded
 ```
 
-The success message records Cowrie’s emulated authentication response, not access to the underlying Ubuntu host.
-
-### Observed Event
-
-| Field | Value |
+| Field | Observation |
 |---|---|
 | Source IP | `192.168.10.12` |
 | Destination IP | `192.168.10.14` |
 | Destination port | TCP `2222` |
-| Username | `d the submitted username, password, and emulated authentication result in the Cowrie log.
+| Username | `root` |
+| Result | Cowrie emulated a successful login |
 
-Screenshots/cowrie_log.png](Screenshots/cowrie_log.png)
+[![Cowrie authentication log](Screenshots/cowrie_log.png)](Screenshots/cowrie_log.png)
 
 ---
 
-## Network Traffic Analysis
+## 5. Network Traffic Analysis
 
-Captured the SSH session with Wireshark and isolated the traffic with:
+Applied the following Wireshark display filter:
 
 ```text
 tcp.port == 2222
 ```
 
-### Observations
+The packet capture showed:
 
-- Captured the TCP three-way handshake
-- Identified traffic between `192.168.10.12` and `192.168.10.14`
-- Observed SSH protocol negotiation
-- Confirmed communication over TCP port `2222`
-- Correlated the network session with the Cowrie authentication event
+- TCP three-way handshake
+- Traffic between the source and honeypot
+- SSH protocol negotiation
+- Communication over TCP port `2222`
 
-SSH encryption prevented Wireshark from displaying the submitted password in plaintext. Cowrie recorded the credential because the honeypot terminated and emulated the SSH session.
+Wireshark capturedots/wireshark.png](Screenshots/wireshark.png)
 
-### Packet Evidence
-
-Captured traffic exchanged between Kali Linux and the Cowrie service.
-
-Screenshots/wireshark.png](Screenshots/wireshark.png)
-
-Screenshots/cowrie_attack.pcapng
-
----
-
-## Incident Analysis
-
-### Classification
-
-**Unauthorized SSH Authentication Attempt**
-
-### Detection Sources
-
-- Cowrie honeypot logs
-- Nmap reconnaissance evidence
-- Wireshark packet capture
-- Controlled SSH session records
-
-### Timeline
-
-1. Scanned the Ubuntu host from Kali Linux.
-2. Identified the SSH service on TCP port `2222`.
-3. Initiated an SSH connection to the Cowrie service.
-4. Submitted controlled test credentials.
-5. Recorded the authentication attempt in Cowrie.
-6. Captured the corresponding network session in Wireshark.
-7. Correlated the log and packet evidence.
-
-### Scope
-
-Confined the activity to the Cowrie container and isolated lab network. Did not compromise the underlying Ubuntu server or an external system.
-
-> This lab simulated one controlled SSH authentication attempt, not an automated brute-force campaign.
+[Pcap_File](Screenshots/cowrie_attack.pcapng)
 
 ---
 
 ## Findings
 
-| ID | Finding | Evidence | Assessment |
-|---|---|---|---|
-| CH-01 | Detected an exposed SSH service on TCP `2222` | Nmap scan | Expected lab exposure |
-| CH-02 | Captured a root credential attempt | Cowrie log | Confirmed |
-| CH-03 | Emulated a successful login | Cowrie session and log | Expected honeypot behavior |
-| CH-04 | Confirmed source-to-destination communication | Wireshark capture | Confirmed |
-| CH-05 | Contained the interaction within Cowrie | Lab design and session evidence | No host compromise observed |
+| ID | Finding | Evidence |
+|---|---|---|
+| CH-01 | Detected the SSH service on TCP `2222` | Nmap scan |
+| CH-02 | Captured the submitted username and password | Cowrie log |
+| CH-03 | Recorded the emulated SSH session | Cowrie session |
+| CH-04 | Confirmed communication between the source and honeypot | Wireshark capture |
 
----
-
-## Risk Assessment
-
-### Lab Impact
-
-Recorded the simulated activity without exposing a production asset. Cowrie contained the interaction within the honeypot environment.
-
-### Production Relevance
-
-Similar activity against a production SSH service could indicate:
-
-- Unauthorized access attempts
-- Credential guessing
-- Password spraying
-- Reconnaissance preceding exploitation
-- Attempts to establish remote access
-
-The captured event alone does not demonstrate a brute-force campaign because the documented test used one controlled credential attempt.
+> This project simulated one SSH authentication attempt, not an automated brute-force campaign.
 
 ---
 
@@ -293,47 +171,24 @@ The captured event alone does not demonstrate a brute-force campaign because the
 - Disable direct root login with `PermitRootLogin no`
 - Disable password authentication with `PasswordAuthentication no`
 - Require SSH public-key authentication
-- Restrict SSH access with pfSense or host firewall rules
-- Limit administrative access to approved management networks or VPN connections
+- Restrict SSH access through pfSense or a host firewall
+- Limit administrative access to approved networks or a VPN
 - Deploy Fail2Ban to block repeated failed attempts
-- Forward authentication logs to Microsoft Sentinel, Splunk, or Elastic Security
-- Alert on repeated failures, root-login attempts, and unusual source addresses
+- Forward SSH logs to Microsoft Sentinel, Splunk, or Elastic Security
+- Alert on repeated failures and root-login attempts
 - Patch OpenSSH and the host operating system
-- Separate honeypots from production systems
-- Monitor honeypot outbound connections
+- Isolate honeypots from production systems
 
 ---
 
 ## Outcome
 
-- Deployed Cowrie with Docker
-- Published the emulated SSH service on TCP port `2222`
-- Detected the service with Nmap
-- Captured a controlled credential attempt
-- Recorded an emulated SSH session
-- Correlated Cowrie logs with Wireshark traffic
-- Preserved the packet capture for review
-- Converted the evidence into a structured incident analysis
-
----
-
-## Evidence Summary
-
-| Evidence | File |
-|---|---|
-| Cowrie deployment | Screenshots/cowrie.png |
-| Nmap reconnaissance | Screenshots/nmap.png |
-| SSH session | Screenshots/ssh.png |
-| Cowrie authentication log | Screenshots/cowrie_log.png |
-| Wireshark analysis | Screenshots/wireshark.png |
-| Packet capture | Screenshots/cowrie_attack.pcapng |
+Deployed an SSH honeypot, detected the exposed service, captured a controlled authentication attempt, correlated host and network evidence, and produced defensive recommendations from the findings.
 
 ---
 
 ## Responsible Use
 
-Performed all scanning and authentication activity against an isolated, authorized lab environment. Used synthetic credentials created only for the simulation.
+Conducted all activity within an authorized lab using synthetic credentials.
 
 ---
-
-../README.md
