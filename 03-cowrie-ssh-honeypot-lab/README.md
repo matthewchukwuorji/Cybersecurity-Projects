@@ -147,7 +147,7 @@ The packet capture showed:
 - SSH protocol negotiation
 - Communication over TCP port `2222`
 
-[Wireshark capturedots/wireshark.png](Screenshots/wireshark.png)
+[Wireshark_capturedots](./Screenshots/wireshark.png)
 
 [Pcap_File](Screenshots/cowrie_attack.pcapng)
 
