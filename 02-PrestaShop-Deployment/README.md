@@ -6,7 +6,7 @@ Deployed the PrestaShop e-commerce platform on an Ubuntu EC2 instance and connec
 
 Separated the public-facing application from the database, restricted access with AWS security groups, configured the Linux web server, resolved deployment errors, and tested selected web-security controls.
 
-> **Deployment status:** Decommissioned the AWS environment after completing the project. Preserved the configuration, screenshots, troubleshooting records, and assessment results in this repository.
+> **Deployment status:** Decommissioned and deleted the AWS environment after completing the project. The IP addresses, endpoints, and resource identifiers shown in the screenshots no longer reference active resources.
 
 ---
 
