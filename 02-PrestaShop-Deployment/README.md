@@ -299,16 +299,6 @@ Confirmed output encoding for the tested input. The result did not prove protect
 
 ---
 
-## Limitations
-
-- Used HTTP without documenting an HTTPS configuration
-- Tested selected inputs rather than the complete application
-- Performed manual checks rather than a complete penetration test
-- Did not treat a rejected payload as proof against an entire vulnerability class
-- Decommissioned the environment, so no live demonstration remains available
-
----
-
 ## Screenshot Directory
 
 ![Screenshot_Folder](./Screenshots/)
